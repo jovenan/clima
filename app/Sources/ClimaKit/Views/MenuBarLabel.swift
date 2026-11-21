@@ -14,7 +14,11 @@ public struct MenuBarLabel: View {
             if state.selfClean {
                 Image(systemName: "sparkles")
             } else if state.power, state.usesTargetTemperature, let target = state.targetTemperature {
-                Text("\(Image(systemName: symbol)) \(Style.temperature(target))°")
+                // The menu bar drops an image interpolated into a Text, so they stay separate views.
+                HStack(spacing: 4) {
+                    Image(systemName: symbol)
+                    Text("\(Style.temperature(target))°")
+                }
             } else if state.power {
                 Image(systemName: symbol)
             } else {
