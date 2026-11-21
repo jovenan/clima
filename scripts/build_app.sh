@@ -14,8 +14,14 @@ if ! output="$(swift build -c release --package-path "$ROOT/app" --product Clima
   exit 1
 fi
 
-mkdir -p "$APP/Contents/MacOS"
-cp "$ROOT/app/.build/release/Clima" "$APP/Contents/MacOS/Clima"
-cp "$ROOT/app/Support/Info.plist" "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP" 2>/dev/null  # local (ad-hoc) signature
+# Assembled apart and swapped in: macOS kills a signed binary that was overwritten in place
+mkdir -p "$DEST"
+STAGE="$(mktemp -d "$DEST/.Clima.XXXXXX")"
+trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/Clima.app/Contents/MacOS"
+cp "$ROOT/app/.build/release/Clima" "$STAGE/Clima.app/Contents/MacOS/Clima"
+cp "$ROOT/app/Support/Info.plist" "$STAGE/Clima.app/Contents/Info.plist"
+codesign --force --sign - "$STAGE/Clima.app" 2>/dev/null  # local (ad-hoc) signature
+rm -rf "$APP"
+mv "$STAGE/Clima.app" "$APP"
 echo "✓ $APP"
